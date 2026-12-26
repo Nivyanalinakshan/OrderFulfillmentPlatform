@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Fulfillment Platform</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        header {
+            background: #173b65;
+            color: white;
+            padding: 22px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 700px;
+            border-radius: 10px;
+        }
+
+        input, button {
+            padding: 12px;
+            margin: 7px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104d80;
+        }
+
+        #result {
+            white-space: pre-wrap;
+            background: #eef2f7;
+            padding: 12px;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Order Fulfillment Platform</h1>
+    <p>Manage Orders | Inventory | Delivery Tracking</p>
+</header>
+
+<div class="container">
+    <h2>Create New Order</h2>
+
+    <input id="customer" placeholder="Customer Name">
+    <input id="product" placeholder="Product Name">
+    <input id="quantity" type="number" placeholder="Quantity">
+
+    <button onclick="createOrder()">Create Order</button>
+</div>
+
+<div class="container">
+    <h2>Order Management</h2>
+
+    <button onclick="getOrders()">View All Orders</button>
+    <button onclick="getInventory()">View Inventory</button>
+    <button onclick="getAnalytics()">View Analytics</button>
+</div>
+
+<div class="container">
+    <h2>Order Processing</h2>
+
+    <input id="orderId" type="number" placeholder="Enter Order ID">
+
+    <button onclick="processOrder('pick')">Pick Order</button>
+    <button onclick="processOrder('pack')">Pack Order</button>
+    <button onclick="processOrder('ship')">Ship Order</button>
+    <button onclick="processOrder('deliver')">Deliver Order</button>
+    <button onclick="processOrder('return')">Return Order</button>
+    <button onclick="trackDelivery()">Track Delivery</button>
+</div>
+
+<div class="container">
+    <h2>Output</h2>
+    <div id="result">Results will appear here.</div>
+</div>
+
+<script>
+
+async function request(url, options = {}) {
+    try {
+        const response = await fetch(url, options);
+        const data = await response.json();
+
+        document.getElementById("result").textContent =
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        document.getElementById("result").textContent =
+            "Error: " + error.message;
+    }
+}
+
+function createOrder() {
+
+    const customer = document.getElementById("customer").value;
+    const product = document.getElementById("product").value;
+    const quantity = Number(document.getElementById("quantity").value);
+
+    if (!customer || !product || !quantity) {
+        document.getElementById("result").textContent =
+            "Please enter all order details.";
+        return;
+    }
+
+    request("/orders", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            customer_name: customer,
+            product_name: product,
+            quantity: quantity
+        })
+    });
+}
+
+function getOrders() {
+    request("/orders");
+}
+
+function getInventory() {
+    request("/inventory");
+}
+
+function getAnalytics() {
+    request("/analytics");
+}
+
+function processOrder(action) {
+
+    const id = document.getElementById("orderId").value;
+
+    if (!id) {
+        document.getElementById("result").textContent =
+            "Please enter an Order ID.";
+        return;
+    }
+
+    request("/orders/" + id + "/" + action, {
+        method: "POST"
+    });
+}
+
+function trackDelivery() {
+
+    const id = document.getElementById("orderId").value;
+
+    if (!id) {
+        document.getElementById("result").textContent =
+            "Please enter an Order ID.";
+        return;
+    }
+
+    request("/delivery/" + id);
+}
+
+</script> 
+</body>
+</html>
